@@ -2256,7 +2256,7 @@ end
 
 function Library:SaveConfig(name)
     if not Library:InitConfig() or not name or name == "" then
-        Library:Notify("Config", "Файловая система недоступна или пустое имя.", 2.4, "error")
+        Library:Notify("Config", "File system unavailable or empty name.", 2.4, "error")
         return
     end
     local safe = {}
@@ -2273,9 +2273,9 @@ function Library:SaveConfig(name)
     local ok, enc = pcall(function() return HttpService:JSONEncode(safe) end)
     if ok and enc then
         pcall(writefile, Library.ConfigFolder .. "/" .. name .. Library.ConfigExt, enc)
-        Library:Notify("Config Saved", "Сохранён: " .. name, 2.2, "success")
+        Library:Notify("Config Saved", "Saved: " .. name, 2.2, "success")
     else
-        Library:Notify("Config Error", "Ошибка сохранения " .. name, 2.4, "error")
+        Library:Notify("Config Error", "Failed to save " .. name, 2.4, "error")
     end
 end
 
@@ -2283,7 +2283,7 @@ function Library:LoadConfig(name)
     if not Library:InitConfig() or not name or name == "" then return end
     local path = Library.ConfigFolder .. "/" .. name .. Library.ConfigExt
     if not isfile(path) then
-        Library:Notify("Config", "Не найден: " .. name, 2.2, "warn")
+        Library:Notify("Config", "Not found: " .. name, 2.2, "warn")
         return
     end
     local ok, data = pcall(function() return HttpService:JSONDecode(readfile(path)) end)
@@ -2298,7 +2298,7 @@ function Library:LoadConfig(name)
                 end
             end
         end
-        Library:Notify("Config Loaded", "Загружен: " .. name, 2.2, "success")
+        Library:Notify("Config Loaded", "Loaded: " .. name, 2.2, "success")
     end
 end
 
@@ -2307,7 +2307,7 @@ function Library:DeleteConfig(name)
     local path = Library.ConfigFolder .. "/" .. name .. Library.ConfigExt
     if isfile(path) and delfile then
         pcall(delfile, path)
-        Library:Notify("Config Deleted", "Удалён: " .. name, 2.2, "warn")
+        Library:Notify("Config Deleted", "Deleted: " .. name, 2.2, "warn")
     end
 end
 
@@ -2722,7 +2722,7 @@ function Library:InitKeybindList()
             local empty = Instance.new("TextLabel", Library._KeybindListContainer)
             empty.Size = UDim2.new(1, 0, 0, 16)
             empty.BackgroundTransparency = 1
-            empty.Text = "Нет активных биндов"
+            empty.Text = "No active keybinds"
             empty.Font = Enum.Font.Code
             empty.TextSize = 10
             empty.TextXAlignment = Enum.TextXAlignment.Left
@@ -2743,10 +2743,10 @@ function Library:LoadingScreen(cfg)
     local version  = cfg.Version or "v6.1"
     local subtitle = cfg.Subtitle or "IMGUI INTERFACE ENGINE"
     local steps    = cfg.Steps or {
-        { Text = "Инициализация модулей UI...",  Delay = 0.34 },
-        { Text = "Загрузка иконок и тем...",     Delay = 0.32 },
-        { Text = "Калибровка под устройство...", Delay = 0.28 },
-        { Text = "Запуск интерфейса...",         Delay = 0.24 }
+        { Text = "Initializing UI modules...",   Delay = 0.34 },
+        { Text = "Loading icons and themes...",  Delay = 0.32 },
+        { Text = "Calibrating for device...",    Delay = 0.28 },
+        { Text = "Launching interface...",       Delay = 0.24 }
     }
     local onComplete = cfg.OnComplete or function() end
 
@@ -2880,7 +2880,7 @@ function Library:LoadingScreen(cfg)
     stepLbl.Size = UDim2.new(1, -76, 0, 18)
     stepLbl.Position = UDim2.new(0, 14, 0, 68)
     stepLbl.BackgroundTransparency = 1
-    stepLbl.Text = "Подготовка..."
+    stepLbl.Text = "Preparing..."
     stepLbl.Font = Enum.Font.GothamMedium
     stepLbl.TextSize = 12
     stepLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3021,9 +3021,9 @@ function Library:AuthScreen(cfg)
     cfg = cfg or {}
     local titleL      = cfg.TitleLeft or "RED"
     local titleR      = cfg.TitleRight or "ONYX"
-    local heading     = cfg.Title or "Доступ к интерфейсу"
-    local subtitle    = cfg.Subtitle or "Введите пароль или ключ для продолжения"
-    local placeholder = cfg.Placeholder or "Введите пароль..."
+    local heading     = cfg.Title or "Interface Access"
+    local subtitle    = cfg.Subtitle or "Enter your password or key to continue"
+    local placeholder = cfg.Placeholder or "Enter password..."
     local hint        = cfg.Hint
     local keyLink     = cfg.KeyLink
     local saveKey     = (cfg.SaveKey ~= false)
@@ -3048,16 +3048,16 @@ function Library:AuthScreen(cfg)
 
     local function CheckKey(input)
         input = tostring(input or ""):gsub("^%s+", ""):gsub("%s+$", "")
-        if input == "" then return false, "Введите пароль" end
+        if input == "" then return false, "Enter a password" end
         if type(cfg.Validator) == "function" then
             local ok, res, errMsg = pcall(cfg.Validator, input)
-            if ok and res == true then return true, "Доступ разрешён" end
-            return false, tostring(errMsg or "Неверный пароль")
+            if ok and res == true then return true, "Access granted" end
+            return false, tostring(errMsg or "Invalid password")
         end
         if validSet[input] then
-            return true, "Доступ разрешён"
+            return true, "Access granted"
         end
-        return false, "Неверный пароль"
+        return false, "Invalid password"
     end
 
     -- Auto-login if saved key is valid (unless cfg.SkipAutoLogin is true, e.g. manual preview)
@@ -3319,7 +3319,7 @@ function Library:AuthScreen(cfg)
     statusLbl.LayoutOrder = 3
     statusLbl.Size = UDim2.new(1, 0, 0, 14)
     statusLbl.BackgroundTransparency = 1
-    statusLbl.Text = hasHint and tostring(hint) or "Готов к проверке"
+    statusLbl.Text = hasHint and tostring(hint) or "Ready to verify"
     statusLbl.Font = Enum.Font.Code
     statusLbl.TextSize = 10
     statusLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -3354,7 +3354,7 @@ function Library:AuthScreen(cfg)
         remLbl.Size = UDim2.new(1, -22, 1, 0)
         remLbl.Position = UDim2.new(0, 21, 0, 0)
         remLbl.BackgroundTransparency = 1
-        remLbl.Text = "Запомнить пароль"
+        remLbl.Text = "Remember password"
         remLbl.Font = Enum.Font.GothamMedium
         remLbl.TextSize = 11
         remLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -3408,7 +3408,7 @@ function Library:AuthScreen(cfg)
     loginLbl.Size = UDim2.new(0, 0, 1, 0)
     loginLbl.AutomaticSize = Enum.AutomaticSize.X
     loginLbl.BackgroundTransparency = 1
-    loginLbl.Text = "Войти"
+    loginLbl.Text = "Sign In"
     loginLbl.Font = Enum.Font.GothamBold
     loginLbl.TextSize = 11
     loginLbl.TextColor3 = ContrastOnColor(Library.Theme.Accent)
@@ -3442,7 +3442,7 @@ function Library:AuthScreen(cfg)
         ktx.Size = UDim2.new(0, 0, 1, 0)
         ktx.AutomaticSize = Enum.AutomaticSize.X
         ktx.BackgroundTransparency = 1
-        ktx.Text = "Ключ"
+        ktx.Text = "Get Key"
         ktx.Font = Enum.Font.GothamBold
         ktx.TextSize = 11
         BindTheme(ktx, "TextColor3", "Text")
@@ -3450,9 +3450,9 @@ function Library:AuthScreen(cfg)
         keyBtn.MouseButton1Click:Connect(function()
             PlaySound("click")
             if setclipboard then pcall(setclipboard, tostring(keyLink)) end
-            statusLbl.Text = "Ссылка скопирована в буфер обмена"
+            statusLbl.Text = "Link copied to clipboard"
             statusLbl.TextColor3 = Library.Theme.Accent
-            Library:Notify("Key Link", "Ссылка скопирована", 2.0, "info")
+            Library:Notify("Key Link", "Link copied to clipboard", 2.0, "info")
         end)
     end
 
@@ -3475,7 +3475,7 @@ function Library:AuthScreen(cfg)
             statusLbl.Text = msg
             statusLbl.TextColor3 = Library.Theme.Success
             loginIco.Image = ResolveIcon("check")
-            loginLbl.Text = "Успешно"
+            loginLbl.Text = "Verified"
             Tween(inpStroke, {Color = Library.Theme.Success}, 0.16)
             Tween(cardStroke, {Color = Library.Theme.Success}, 0.16)
             Tween(lockIco, {ImageColor3 = Library.Theme.Success}, 0.16)
@@ -3858,7 +3858,7 @@ function Library:Window(Config)
     SearchBox.Size = UDim2.new(1, -28, 1, 0)
     SearchBox.Position = UDim2.new(0, 8, 0, 0)
     SearchBox.BackgroundTransparency = 1
-    SearchBox.PlaceholderText = "Поиск элементов..."
+    SearchBox.PlaceholderText = "Search elements..."
     SearchBox.Text = ""
     SearchBox.Font = Enum.Font.GothamMedium
     SearchBox.TextSize = 11
@@ -5410,7 +5410,7 @@ function Library:Window(Config)
                     valLbl.Size = UDim2.new(1, -26, 1, 0)
                     valLbl.Position = UDim2.new(0, 8, 0, 0)
                     valLbl.BackgroundTransparency = 1
-                    valLbl.Text = tostring(default or "Выбрать...")
+                    valLbl.Text = tostring(default or "Select...")
                     valLbl.Font = Enum.Font.GothamMedium
                     valLbl.TextSize = 11
                     valLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -5436,7 +5436,7 @@ function Library:Window(Config)
                     local filter = Instance.new("TextBox", listWin)
                     filter.Size = UDim2.new(1, -10, 0, 24)
                     filter.Position = UDim2.new(0, 5, 0, 5)
-                    filter.PlaceholderText = "Поиск..."
+                    filter.PlaceholderText = "Search..."
                     filter.Text = ""
                     filter.Font = Enum.Font.Gotham
                     filter.TextSize = 11
@@ -5693,7 +5693,7 @@ function Library:Window(Config)
 
                     local function SyncVisuals()
                         local arr = GetSelectedArray()
-                        valLbl.Text = (#arr > 0) and table.concat(arr, ", ") or "Ничего не выбрано"
+                        valLbl.Text = (#arr > 0) and table.concat(arr, ", ") or "None selected"
                         Library.Flags[flag] = arr
                         for _, r in ipairs(optionRows) do
                             local on = (selected[r.Val] == true)
@@ -6031,7 +6031,7 @@ function Library:Window(Config)
                 function Box:AddTextbox(cfg)
                     local title = cfg.Title or "Input"
                     local iconId = cfg.Icon
-                    local ph = cfg.Placeholder or "Введите текст..."
+                    local ph = cfg.Placeholder or "Enter text..."
                     local isPassword = (cfg.Password == true)
                     local isNumeric = (cfg.Numeric == true)
                     local cb = cfg.Callback or function() end
@@ -6617,7 +6617,7 @@ function Library:Window(Config)
                     return Library.Items[flag]
                 end
 
-                --// 17. COLLAPSING HEADER (Сворачиваемая подсекция со стрелкой внутри панели) //--
+                --// 17. COLLAPSING HEADER (Collapsible subsection with arrow inside a panel) //--
                 function Box:CollapsingHeader(titleOrCfg, defaultOpen, iconId)
                     local title = titleOrCfg
                     if type(titleOrCfg) == "table" then
@@ -7111,9 +7111,9 @@ function Library:Window(Config)
                     b.MouseButton1Click:Connect(function()
                         PlaySound("click")
                         if setclipboard then pcall(setclipboard, tostring(textToCopy)) end
-                        tl.Text = "Скопировано!"
+                        tl.Text = "Copied!"
                         Tween(st, {Color = Library.Theme.Success}, 0.14)
-                        Library:Notify("Clipboard", "Скопировано в буфер обмена", 1.8, "success")
+                        Library:Notify("Clipboard", "Copied to clipboard", 1.8, "success")
                         task.delay(1.2, function()
                             if tl and tl.Parent then tl.Text = title end
                             if st and st.Parent then Tween(st, {Color = Library.Theme.Border}, 0.14) end
@@ -7220,7 +7220,7 @@ function Library:Window(Config)
                 function Box:AddMultiLineTextbox(cfg)
                     local title = cfg.Title or "Notes"
                     local iconId = cfg.Icon
-                    local ph = cfg.Placeholder or "Введите текст..."
+                    local ph = cfg.Placeholder or "Enter text..."
                     local h = cfg.Height or 64
                     local cb = cfg.Callback or function() end
                     local flag = cfg.Flag or title
